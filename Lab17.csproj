@@ -1,0 +1,146 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace Lab17
+{
+    public partial class Form1 : Form
+    {
+        public Form1()
+        {
+            InitializeComponent();
+            comboBox1.Items.Clear();
+            comboBox1.Items.Add("Прямокутний");
+            comboBox1.Items.Add("Рівнобедрений");
+            comboBox1.Items.Add("Рівносторонній");
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (comboBox1.SelectedItem == null)
+                {
+                    MessageBox.Show("Будь ласка, оберіть тип трикутника у списку!");
+                    return;
+                }
+
+                double sideA = double.Parse(textBox1.Text);
+                Triangle triangle = null;
+                string selected = comboBox1.SelectedItem.ToString();
+
+                if (selected == "Прямокутний")
+                {
+                    double sideB = double.Parse(textBox2.Text);
+                    triangle = new RightTriangle(sideA, sideB);
+                }
+                else if (selected == "Рівнобедрений")
+                {
+                    double angle = double.Parse(textBox3.Text);
+                    triangle = new IsoscelesTriangle(sideA, angle);
+                }
+                else if (selected == "Рівносторонній")
+                {
+                    triangle = new EquilateralTriangle(sideA);
+                }
+
+                if (triangle != null)
+                {
+                    label1.Text = $"Результат:\nПлоща: {triangle.GetArea():F2}\nПериметр: {triangle.GetPerimeter():F2}";
+                }
+            }
+            catch (Exception)
+            {
+                MessageBox.Show("Помилка! Перевірте, чи всі поля заповнені числами.");
+            }
+        }
+
+        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (comboBox1.SelectedItem == null) return;
+
+            string selected = comboBox1.SelectedItem.ToString();
+
+            textBox2.Enabled = (selected == "Прямокутний");
+
+            textBox3.Enabled = (selected == "Рівнобедрений");
+
+            if (!textBox2.Enabled) textBox2.Clear();
+            if (!textBox3.Enabled) textBox3.Clear();
+        }
+
+        private void textBox1_TextChanged(object sender, EventArgs e) { 
+        }
+        private void textBox2_TextChanged(object sender, EventArgs e) { 
+        }
+        private void textBox3_TextChanged(object sender, EventArgs e) { 
+        }
+        private void label1_Click(object sender, EventArgs e) { 
+        }
+        private void label2_Click(object sender, EventArgs e) { 
+        }
+        private void label3_Click(object sender, EventArgs e) { 
+        }
+        private void label4_Click(object sender, EventArgs e) { 
+        }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+            
+        }
+    }
+
+    public abstract class Triangle
+    {
+        public double sideA;
+        public double sideB;
+        public double angle;
+
+        public Triangle(double a, double b, double ang)
+        {
+            sideA = a;
+            sideB = b;
+            angle = ang;
+        }
+
+        public virtual double GetArea()
+        {
+            double rad = angle * Math.PI / 180;
+            return 0.5 * sideA * sideB * Math.Sin(rad);
+        }
+
+        public virtual double GetPerimeter()
+        {
+            double rad = angle * Math.PI / 180;
+            double sideC = Math.Sqrt(Math.Pow(sideA, 2) + Math.Pow(sideB, 2) - 2 * sideA * sideB * Math.Cos(rad));
+            return sideA + sideB + sideC;
+        }
+    }
+
+    public class RightTriangle : Triangle
+    {
+        public RightTriangle(double a, double b) : base(a, b, 90) { }
+
+        public override double GetArea() => 0.5 * sideA * sideB;
+        public override double GetPerimeter() => sideA + sideB + Math.Sqrt(sideA * sideA + sideB * sideB);
+    }
+
+    public class IsoscelesTriangle : Triangle
+    {
+        public IsoscelesTriangle(double side, double ang) : base(side, side, ang) { }
+    }
+
+    public class EquilateralTriangle : Triangle
+    {
+        public EquilateralTriangle(double side) : base(side, side, 60) { }
+
+        public override double GetArea() => (Math.Sqrt(3) / 4) * sideA * sideA;
+        public override double GetPerimeter() => sideA * 3;
+    }
+}
